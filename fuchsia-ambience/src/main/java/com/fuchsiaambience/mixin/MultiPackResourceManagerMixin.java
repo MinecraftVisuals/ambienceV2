@@ -11,22 +11,28 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.Resource;
 
-/** Makes vanilla item artwork independent of active pack overrides. */
-@Mixin(MultiPackResourceManager.class)
+@Mixin(value = MultiPackResourceManager.class, priority = 2000)
 public abstract class MultiPackResourceManagerMixin {
-
-    @Inject(method = "getResourceStack", at = @At("RETURN"), cancellable = true)
-    private void fuchsiaAmbience$preferVanillaItemTexture(Identifier id,
-            CallbackInfoReturnable<List<Resource>> cir) {
-        if (!"minecraft".equals(id.getNamespace()) || !id.getPath().startsWith("textures/item/")) {
+    @Inject(
+            method = "getResourceStack",
+            at = @At("RETURN"),
+            cancellable = true,
+            order = 20000
+    )
+    private void fuchsiaAmbience$preferVanillaItemTexture(
+            Identifier id,
+            CallbackInfoReturnable<List<Resource>> cir
+    ) {
+        if (!"minecraft".equals(id.getNamespace())
+                || !id.getPath().startsWith("textures/item/")) {
             return;
         }
 
-        List<Resource> resources = cir.getReturnValue();
-        // Resource stacks are ordered from lowest to highest pack priority;
-        // the first entry is the base Minecraft asset when one exists.
-        if (!resources.isEmpty()) {
-            cir.setReturnValue(List.of(resources.getFirst()));
+        for (Resource resource : cir.getReturnValue()) {
+            if ("vanilla".equals(resource.sourcePackId())) {
+                cir.setReturnValue(List.of(resource));
+                return;
+            }
         }
     }
 }
