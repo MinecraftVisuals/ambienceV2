@@ -12,7 +12,12 @@
     "main": ["com.fuchsiaambience.FuchsiaAmbience"],
     "client": ["com.fuchsiaambience.FuchsiaAmbienceClient"]
   },
-  "mixins": ["fuchsiaambience.client.mixins.json"],
+  "mixins": [
+    {
+      "config": "fuchsiaambience.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.18.2",
     "minecraft": "~1.21.11",
